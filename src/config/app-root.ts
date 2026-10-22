@@ -30,10 +30,30 @@ import { dirname, isAbsolute, join } from 'path';
  * difference between the two deployment shapes.
  */
 export function getAppRootDir(): string {
+  // Check SEA first. Inside a SEA exe, require.main DOES exist and its
+  // filename is process.execPath (per Node's SEA docs), so testing
+  // require.main first sent the exe down the dist/ branch and climbed one
+  // folder too high (D:\CloudStorageAPI\cloudstorageapi.exe -> D:\). It
+  // then missed config.json, fell back to the SQLite default and crashed
+  // loading libSQL. Seen in production after the Node 24.22.1 rebuild
+  // (2026-10-22); the 24.2-built exe had worked.
+  if (isRunningAsSea()) {
+    return dirname(process.execPath);
+  }
   if (require.main) {
     return dirname(dirname(require.main.filename));
   }
   return dirname(process.execPath);
+}
+
+function isRunningAsSea(): boolean {
+  try {
+    // node:sea is a built-in, so this works inside SEA as well as plain Node.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('node:sea').isSea() === true;
+  } catch {
+    return false;
+  }
 }
 
 /**
