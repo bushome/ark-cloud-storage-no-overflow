@@ -7,7 +7,9 @@
     "private": false,
     "license": "MIT",
     "overrides": {
-        "mariadb": "3.5.3"
+        "mariadb": "3.5.5",
+        "ws": "8.23.1",
+        "multer": "2.5.0"
     },
     "scripts": {
         "build": "nest build",
